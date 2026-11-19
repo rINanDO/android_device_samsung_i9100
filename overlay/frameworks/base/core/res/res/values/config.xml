@@ -142,6 +142,7 @@
     <!-- Minimum screen brightness allowed by the power manager. -->
     <integer name="config_screenBrightnessDim">29</integer>
 
-    <!-- Disable ColorFade, which can crash when the screen turns off. -->
-    <bool name="config_displayColorFadeDisabled">true</bool>
+    <!-- Fade the screen out and in. ColorFade is off on low RAM devices by
+         default. -->
+    <bool name="config_forceColorFade">true</bool>
 </resources>
