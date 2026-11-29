@@ -34,6 +34,10 @@ PRODUCT_PACKAGES += \
 PRODUCT_PROPERTY_OVERRIDES += \
     ro.sf.lcd_density=200
 
+# OTA updates: the Updater app reads the list of builds from here
+PRODUCT_SYSTEM_PROPERTIES += \
+    lineage.updater.uri=https://raw.githubusercontent.com/rINanDO/galaxys2-patches/main/LOS-24.0/ota/{device}.json
+
 # Proprietary blobs dependency on libstlport
 PRODUCT_PACKAGES +=  libstlport
 
