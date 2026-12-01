@@ -45,7 +45,8 @@
 int (*akm_is_sensor_enabled)(uint32_t sensor_type);
 int (*akm_enable_sensor)(uint32_t sensor_type);
 int (*akm_disable_sensor)(uint32_t sensor_type);
-int (*akm_set_delay)(uint32_t sensor_type, uint64_t delay);
+/* libakm takes the delay in ns for all its sensors, not per sensor type */
+int (*akm_set_delay)(uint64_t delay);
 
 int stub_is_sensor_enabled(uint32_t sensor_type) {
     return 0;
@@ -55,7 +56,7 @@ int stub_enable_disable_sensor(uint32_t sensor_type) {
     return -ENODEV;
 }
 
-int stub_set_delay(uint32_t sensor_type, uint64_t delay) {
+int stub_set_delay(uint64_t delay) {
     return -ENODEV;
 }
 
@@ -106,6 +107,8 @@ AkmSensor::AkmSensor()
 {
     mAccRefCount = 0;
     mMotionValue = 0;
+    for (int i = 0; i < numSensors; i++)
+        mDelays[i] = 200000000LL;   /* SENSOR_DELAY_NORMAL until set */
     /* Open the library before opening the input device.  The library
      * creates a uinput device.
      */
@@ -263,6 +266,7 @@ int AkmSensor::enable(int32_t handle, int en)
             }
             mEnabled &= ~(1<<what);
             mEnabled |= (uint32_t(flags)<<what);
+            update_delay();
         }
     }
     return err;
@@ -292,20 +296,24 @@ int AkmSensor::setDelay(int32_t handle, int64_t ns)
 
 int AkmSensor::update_delay()
 {
-    if (mEnabled) {
-        uint64_t wanted = -1LLU;
-        for (int i=0 ; i<numSensors ; i++) {
-            if (mEnabled & (1<<i)) {
-                uint64_t ns = mDelays[i];
-                wanted = wanted < ns ? wanted : ns;
-            }
-        }
-        short delay = int64_t(wanted) / 1000000;
-        if (ioctl(dev_fd, ECS_IOCTL_APP_SET_DELAY, &delay)) {
-            return -errno;
+    /*
+     * libakm applies the delay to the accelerometer and only while it has
+     * the accelerometer or orientation on, so this runs again whenever a
+     * sensor is turned on or off. Before, the delay went to an ioctl on a device this class
+     * never opens, and the accelerometer ran at libakm's default of about
+     * 100 Hz however slowly the apps asked for it. Significant motion
+     * sets no delay of its own.
+     */
+    uint64_t wanted = -1LLU;
+    for (int i=0 ; i<numSensors ; i++) {
+        if (i != SignificantMotion && (mEnabled & (1<<i))) {
+            uint64_t ns = mDelays[i];
+            wanted = wanted < ns ? wanted : ns;
         }
     }
-    return 0;
+    if (wanted == -1LLU)
+        return 0;
+    return akm_set_delay(wanted);
 }
 
 
@@ -455,7 +463,8 @@ void AkmSensor::processEvent(int code, int value)
 }
 
 int AkmSensor::batch(int handle, int flags, int64_t period_ns, int64_t timeout) {
-    return 0;
+    /* No hardware FIFO: batching is just the sampling rate */
+    return setDelay(handle, period_ns);
 }
 
 int AkmSensor::flush(int handle)
