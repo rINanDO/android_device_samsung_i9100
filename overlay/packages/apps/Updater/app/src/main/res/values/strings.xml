@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The LineageOS Project
+
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- The builds and their changelogs are published as GitHub releases -->
+    <string name="menu_changelog_url" translatable="false">https://github.com/rINanDO/galaxys2-patches/releases</string>
+    <string name="menu_downloads_url" translatable="false">https://github.com/rINanDO/galaxys2-patches/releases</string>
+</resources>
