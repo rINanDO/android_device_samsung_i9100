@@ -5,7 +5,10 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <!-- The builds and their changelogs are published as GitHub releases -->
-    <string name="menu_changelog_url" translatable="false">https://github.com/rINanDO/galaxys2-patches/releases</string>
-    <string name="menu_downloads_url" translatable="false">https://github.com/rINanDO/galaxys2-patches/releases</string>
+    <!-- The GitHub releases page also lists the LineageOS 20.0 builds, so
+         "Recent changes" opens the LineageOS 24.0 changelog and "View
+         downloads" the latest release, which is always a 24.0 build (the
+         20.0 releases are never marked latest). -->
+    <string name="menu_changelog_url" translatable="false">https://github.com/rINanDO/galaxys2-patches/blob/main/LOS-24.0/README.md#changelog</string>
+    <string name="menu_downloads_url" translatable="false">https://github.com/rINanDO/galaxys2-patches/releases/latest</string>
 </resources>
