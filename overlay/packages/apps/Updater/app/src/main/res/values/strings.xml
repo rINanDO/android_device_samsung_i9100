@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The LineageOS Project
+
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- "Recent changes" opens the LineageOS 20.0 changelog. The GitHub
+         releases page also lists the builds of other LineageOS versions. -->
+    <string name="menu_changelog_url" translatable="false">https://github.com/rINanDO/galaxys2-patches/blob/main/LOS-20.0/README.md#changelog</string>
+</resources>
